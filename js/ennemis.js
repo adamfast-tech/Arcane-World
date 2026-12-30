@@ -8,6 +8,7 @@ import { frappe, blesse, tir, tue, lache, distH, aire } from './combat.js';
 import { solide, lampe, U } from './rendu.js';
 import { son } from './son.js';
 import { proie, blesseAllies } from './allies.js';
+import { jaillit } from './objets.js';
 const HF = { frappe: .56, balaye: .62, deuxpoings: .60, pousse: .52, mord: .5, cabre: .55, saut: .5, rugit: .4, lancer: .4 };
 // att : [type, réglages]
 export const TYPES = {
@@ -96,7 +97,7 @@ const P = { // motifs partagés
   geste: (e, nom, tel, rec, coup, o = {}) => e.prepare({ nom, tel, rec, suit: 1, vire: 4, coup, ...o }),
   invoque: (e, t, n) => { son('summon_rise', { v: .7 }); for (let i = 0; i < n; i++) { const a = alea(TAU), r = alea(8, 13), q = nait(t, e.x + Math.sin(a) * r, e.z + Math.cos(a) * r, { alerte: 1, niv: Math.max(1, e.niv - 1) }); q.xp *= .5; q.serviteur = 1; } },
 };
-const racines = (x, z, a, L) => { for (let d = 1; d < L; d += 1.3) { const X = x + Math.sin(a) * d + alea(-.5, .5), Z = z + Math.cos(a) * d + alea(-.5, .5), Y = hauteur(X, Z); F.gerbe(X, Y, Z, 3, { v: 6, haut: 1.8, r: .6, r1: .3, vie: .55, cel: F.F.bouffee, c: [.45, .34, .22], g: 16 }); F.ruban([[X, Y - .3, Z], [X + alea(-.6, .6), Y + 1.3, Z + alea(-.6, .6)], [X + alea(-.9, .9), Y + 2.4, Z + alea(-.9, .9)]], { w: .5, c: [.35, .55, .2], vie: .4 }); } };
+const racines = (x, z, a, L) => { for (let d = 1.4, i = 0; d < L; d += 1.9, i++) { const X = x + Math.sin(a) * d + alea(-.35, .35), Z = z + Math.cos(a) * d + alea(-.35, .35); apres(i * .014, () => { F.gerbe(X, hauteur(X, Z), Z, 3, { v: 6, haut: 1.8, r: .6, r1: .3, vie: .55, cel: F.F.bouffee, c: [.45, .34, .22], g: 16 }); jaillit('ronce', X, Z, { ech: alea(1.05, 1.5), incl: alea(-.45, .45), vie: alea(.7, 1), T: .1 }); }); } };
 /** Objet destructible lié à un gardien. */
 export function fragile(D, mod, x, z, pv, ech, o) { const y = hauteur(x, z), m = solide(D[mod], true); m.pose(x, y, z, alea(TAU), ech); const c = cercle(x, z, o.r || .7, y + (o.h || 2)), b = { x, y, z, r: o.r || .8, h: o.h || 2.4, pv, pvM: pv, on: true, m, coup(d, q = {}) { if (!b.on) return; b.pv -= d * (q.echo ? .5 : 1); m.effet.x = .8; F.chiffre(x, y + b.h, z, Math.round(d), { t: .4 }); F.impact(x, y + b.h * .5, z, 'arcane', .8); son('nexus_hit', { x, z, v: .5 }); J.combat = 6; J.h.ultime = Math.min(100, J.h.ultime + .8); if (b.pv <= 0) b.casse(); }, casse(muet) { if (!b.on) return; b.on = false; c.on = false; m.ote(); const i = J.briser.indexOf(b); if (i >= 0) J.briser.splice(i, 1); if (!muet) { F.explosion(x, y + .4, z, 2, o.ec || 'arcane'); son('barrier_break', { x, z, v: .8 }); o.brise?.(b); } }, maj(dt) { m.effet.x = Math.max(0, m.effet.x - dt * 4); F.barresVie.push({ x, y: y + b.h + .5, z, l: 1.4, v: b.pv / pv, v2: b.pv / pv, a: 1, elite: 1 }); o.maj?.(b, dt); } }; J.briser.push(b); return b; }
 export const outils = { D: null };

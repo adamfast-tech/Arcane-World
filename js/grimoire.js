@@ -8,7 +8,7 @@ import { ULT } from './ultimes.js';
 import { NOMS_FUSION } from './fusions.js';
 import { ecoles } from './effets.js';
 import { icone } from './icones.js';
-import { cmd, tactile } from './entrees.js';
+import { cmd, tactile, manette } from './entrees.js';
 import { G, visee, PALIERS } from './gestes.js';
 import { clamp, TAU } from './socle.js';
 import { son } from './son.js';
@@ -17,7 +17,7 @@ const $ = s => document.querySelector(s), NOM = { ...Object.fromEntries(Object.k
 export const nomEcole = k => NOM[k] || k;
 export const variante = id => { const P = POUV[id], v = grimoire().v[id] || 0; return { ...P.v[v], ec: P.ec, cd: P.cd, nom: P.n }; };
 export const ultime = () => ULT[HEROS[S.heros].ult[grimoire().u || 0]];
-export const touches = () => tactile() ? ['1', '2'] : ['A', 'E'];
+export const touches = () => tactile() ? ['1', '2'] : manette() ? ['LB', 'RB'] : ['A', 'E'];
 // ---------- roue ----------
 const R = [47, 113, 162], pt = (r, a) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
 const part = (r0, r1, a, l, g) => { const u = l - g / r0, v = l - g / r1; return `M${pt(r0, a - u)}A${r0} ${r0} 0 0 1 ${pt(r0, a + u)}L${pt(r1, a + v)}A${r1} ${r1} 0 0 0 ${pt(r1, a - v)}z`; };

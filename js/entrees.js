@@ -13,6 +13,7 @@ export function initEntrees(cv, estLibre) {
   initTactile();
 }
 export const libereSouris = () => { try { document.exitPointerLock && document.exitPointerLock(); } catch { } };
+export const manette = () => cmd.mode === 'manette';
 export const tactile = () => matchMedia('(pointer: coarse)').matches || cmd.mode === 'tactile';
 let tact = {}; const btn = new Set();
 function initTactile() {

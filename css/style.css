@@ -150,7 +150,7 @@ body.tactile #agir kbd{display:none}body.tactile #agir{padding-left:20px}
 @media (max-height:480px){
  #vie{width:240px;left:calc(12px + var(--hg));top:calc(8px + var(--hh))}#niv{width:42px;height:42px;font-size:24px}.pv{height:18px}.pv span{font-size:14px;line-height:19px}
  #boussole{width:280px;height:51px;top:calc(3px + var(--hh))}#but{top:calc(56px + var(--hh));max-width:230px}#but b{font-size:20px}#but span{font-size:15px}
- #serie{top:33%;right:calc(290px + var(--hd))}.tactile #serie b{font-size:46px}.tactile #serie span{font-size:27px;margin-top:4px}#boss{bottom:calc(14px + var(--hb));width:36vw}#boss b{font-size:23px}#boss .pv{height:14px}
+ #serie{top:33%;right:calc(290px + var(--hd))}.tactile #serie b{font-size:46px}.tactile #serie span{font-size:27px;margin-top:4px}#boss{bottom:calc(98px + var(--hb));width:36vw}.tactile #boss{bottom:calc(14px + var(--hb))}#boss b{font-size:23px}#boss .pv{height:14px}
  .tactile #agir{bottom:calc(214px + var(--hb));right:calc(150px + var(--hd))}
  #titreLieu{top:19%}#titreLieu h2{font-size:52px}#titreLieu.boss h2{font-size:66px}
  .titre h1{font-size:104px}.titre .acc{margin-top:16px}
