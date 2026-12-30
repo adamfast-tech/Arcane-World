@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import * as R from '../../js/rendu.js'; import * as M from '../../js/monde.js'; import * as A from '../../js/acteurs.js'; import * as B from '../../js/batiments.js';
+const img = u => new Promise((o, k) => { const i = new Image(); i.onload = () => o(i); i.onerror = k; i.src = '../../assets/' + u; }), buf = u => fetch('../../assets/' + u).then(r => r.arrayBuffer());
+try {
+const [matieres, decoupes, nuages, bh, bc, bd] = await Promise.all([img('matieres.webp'), img('decoupes.webp'), img('nuages.webp'), buf('heros.awm'), buf('creatures.awm'), buf('decors.awm')]);
+const [H, C, D] = await Promise.all([bh, bc, bd].map(R.lireModeles)); M.genere(); const semis = M.seme(); R.initRendu(document.getElementById('c'), { matieres, decoupes, nuages }); R.initTerrain(); R.initHerbe(); const bat = B.construit(D, semis); let tri = 0; bat.forEach(m => tri += m.geometry.index.count / 3); console.log('> batiments', bat.length, tri); R.initVegetation(semis, D); R.initCiel();
+const mods = {}; window.b = { B, R, M, A, H, C, D, mods, acteurs: [], async vue(px, py, pz, tx, ty, tz, h = .2, ex) { R.ciel.heure = h; R.camera.position.set(px, py, pz); R.camera.lookAt(tx, ty, tz); R.camera.updateMatrixWorld(); R.majCiel(0, M.region(px, pz), true); ex && ex(); for (const m in mods) mods[m].maj(); R.U.uT.value += .5; R.majMonde(.016, true); R.image(.016, { x: tx, y: ty, z: tz, clone() { return this; } }); return R.renderer.info.render; },
+ acteur(nom, x, z, yaw, o = {}) { const d = H[nom] || C[nom]; const m = mods[nom] ||= new A.Modele(d, 8); const a = m.cree({ x, z, y: M.hauteur(x, z), yaw, ...o }); this.acteurs.push(a); return a; } }; window.pret = 1;
+} catch (e) { console.error(e.stack || e); window.pret = 2; }
+</script>
