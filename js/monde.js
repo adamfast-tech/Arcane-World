@@ -20,6 +20,7 @@ export const SITES = [
   ['porte', 'marais', -76, 282, 10, 'Porte des Brumes'], ['captifs', 'marais', -196, 396, 17, 'Le Hameau noyé'], ['nexus', 'marais', 62, 452, 19, 'La Mare aux os'], ['lanterne', 'marais', -92, 462, 17, 'La Lanterne qui pleure'], ['nexus', 'marais', -236, 548, 19, 'Le Cimetière penché'], ['boss', 'marais', -48, 612, 34, 'Le Nid de l’Hydre', 'hydre'],
   ['porte', 'pics', -22, -262, 10, 'Porte du Givre'], ['nexus', 'pics', -164, -416, 19, 'La Forge éteinte'], ['lanterne', 'pics', 74, -398, 17, 'Le Col des vents'], ['captifs', 'pics', 142, -528, 17, 'La Mine scellée'], ['nexus', 'pics', -110, -566, 19, 'Le Lac figé'], ['boss', 'pics', 14, -652, 34, 'Le Seuil du Colosse', 'colosse'],
   ['porte', 'coeur', 438, -262, 10, 'Dernière Porte'], ['boss', 'coeur', 548, -500, 38, 'La Tour du Croissant', 'morvaen'],
+  ['faille', 'aube', -38, 142, 12, 'La Faille d’Écho'],
 ].map((s, i) => ({ id: i, type: s[0], region: s[1], x: s[2], z: s[3], r: s[4], nom: s[5], boss: s[6], h: 0 }));
 const V = [VILLAGE.x, VILLAGE.z];
 const ROUTES = [

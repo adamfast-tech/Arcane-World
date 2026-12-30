@@ -7,7 +7,7 @@ export const neuf = () => ({ v: 1, heros: 'epeiste', pouv: {}, x: VILLAGE.x + 1,
 export let S = neuf();
 export const options = { sons: .8, musique: .6, camera: 1, inverse: 0, qualite: 'auto', secousse: 1, ips: 0 };
 export function charge() { try { const o = JSON.parse(localStorage.getItem(CLE + '-options') || 'null'); if (o) Object.assign(options, o); const s = JSON.parse(localStorage.getItem(CLE) || 'null'); if (s && s.v === 1 && s.heros) { S = { ...neuf(), ...s, forge: { ...neuf().forge, ...s.forge } }; S.heros = ANCIENS[S.heros] || S.heros; S.pouv ||= {}; S.vus ||= {}; return true; } } catch { } return false; }
-export function sauve() { if (J.essai) return; try { if (J.h && J.mode !== 'titre') { const h = J.h; if (h.pv > 0 && !J.boss) { S.x = h.x; S.z = h.z; } S.pv = h.pv; S.fioles = h.fioles; } localStorage.setItem(CLE, JSON.stringify(S)); } catch { } }
+export function sauve() { if (J.essai) return; try { if (J.h && J.mode !== 'titre') { const h = J.h; if (h.pv > 0 && !J.boss && !J.faille) { S.x = h.x; S.z = h.z; } S.pv = h.pv; S.fioles = h.fioles; } localStorage.setItem(CLE, JSON.stringify(J.faille ? { ...S, echos: J.faille.echos, x: J.faille.x, z: J.faille.z } : S)); } catch { } }
 export const sauveOptions = () => { try { localStorage.setItem(CLE + '-options', JSON.stringify(options)); } catch { } };
 export function efface() { S = neuf(); try { localStorage.removeItem(CLE); } catch { } }
 export const existe = () => { try { return !!localStorage.getItem(CLE); } catch { return false; } };
