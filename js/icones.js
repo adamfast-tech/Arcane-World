@@ -1,4 +1,5 @@
 // Icônes gravées, dessinées pour le jeu. Boîte 32 × 32, une seule encre.
+import { I2 } from './icones2.js';
 const I = {
   // école du feu
   flamme: '<path d="M17 2c1 6-7 9-7 17a7 7 0 0 0 3 6c-1-4 1-6 3-8 1 3 4 4 3 9 4-2 6-5 6-9 0-6-4-6-4-10-1 1-2 2-2 4C17 9 19 6 17 2z"/>',
@@ -69,5 +70,6 @@ const I = {
   maison: '<path d="M16 2l14 13h-4v14h-7v-8h-6v8H6V15H2z"/>', eclat: '<path d="M16 1l8 10-8 20L8 11zm0 5l-3.500 6L16 23z"/>', coche: '<path d="M4 17l5-4 5 7L26 4l4 3-15 22z"/>', croix: '<path d="M6 3l10 10L26 3l3 3-10 10 10 10-3 3-10-10L6 29l-3-3 10-10L3 6z"/>', fleche: '<path d="M20 3L7 16l13 13 4-4-9-9 9-9z"/>', cadenas: '<path d="M9 14V10a7 7 0 0 1 14 0v4h3v16H6V14zm4 0h6v-4a3 3 0 0 0-6 0zm3 5a2 2 0 0 0-1 3.700V26h2v-3.300A2 2 0 0 0 16 19z"/>',
 };
 I.rupture_ = I.rupture;
+Object.assign(I, I2);
 export const icone = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 32 32" fill="currentColor" fill-rule="evenodd" aria-hidden="true">${I[n] || I.rune}</svg>`;
 export const chemins = n => [...(I[n] || '').matchAll(/ d="([^"]+)"/g)].map(m => m[1]);

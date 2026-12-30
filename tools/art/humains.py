@@ -152,14 +152,93 @@ def epee(c, lame='#dfe6ff', garde='#e0a840', poignee='#4a2f58', rune='#b070ff', 
     return [Part(blade(a, a + u * L, .043, .016, .2, (1, 0, 0)).col(lame).bone('armeR'), k=0, h=.0085, tris=500), Part(blade(a + u * .03, a + u * (L * .72), .010, .021, .1, (1, 0, 0)).col(rune, 1).bone('armeR'), k=0, h=.0065, tris=260),
             Part(cap(w - u * .1, w + u * .1, .0145).col(poignee).bone('armeR'), path([a + V(0, -.12, .05), a + V(0, -.07, .005), a, a + V(0, .07, .005), a + V(0, .12, .05)], [.008, .016, .021, .016, .008]).col(garde).bone('armeR').blend(.006), ell(w - u * .115, .024).col(garde).bone('armeR').blend(.004), ell(a + u * .005, (.026, .02, .02)).col(rune, 1).bone('armeR').blend(0), k=.004, h=.0075, tris=700)]
 
-def porteur():
-    B = squelette(); c = Corps(B); D, Vi, O = '#3b3460', '#a452f5', '#e8ab42'
-    P = jambes(c, '#2d2840', '#57403f', revers='#8a6a52') + bras(c, '#453c70', '#5a4340', '#3a2c38') + torse(c, '#463d72', jupe=(.33, .06, lambda p: np.where((p[:, 1] < .72)[:, None], hexc(Vi) * .8, hexc('#463d72')))) + ceinture(c, '#6b4a35')
-    P += tete(c, '#d8b39a', yeux='#c08bff', lum=1, oreille='elfe', sourcil='#1c1420', humeur=1) + capuche(c, D, '#8f7ad0') + mantelet(c, D, Vi) + cape(c, D, Vi, '#7a35c8')
+def necromancien():
+    """Nyx : la robe violette à capuche du Nécromancien d'Arcane Surge, et une faux d'os."""
+    B = squelette(.99, .97); c = Corps(B); D, Vi, O = '#3b3460', '#a452f5', '#e8ab42'
+    P = jambes(c, '#2d2840', '#57403f', revers='#8a6a52', tris=1100) + bras(c, '#453c70', '#3a3158', '#2c2636') + torse(c, '#463d72', jupe=(.70, .16, lambda p: np.where((p[:, 1] < .40 + .05 * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 7))[:, None], hexc(Vi) * .8, hexc('#40376a')))) + ceinture(c, '#6b4a35')
+    P += tete(c, '#c9b3b8', yeux='#c08bff', lum=1, oreille='elfe', sourcil='#1c1420', humeur=1) + capuche(c, D, '#8f7ad0') + mantelet(c, D, Vi) + cape(c, D, Vi, '#7a35c8')
     P.append(Part(ell((0, 1.452, .172), (.03, .034, .014)).col(O).bone('chest'), ell((0, 1.452, .186), (.014, .017, .009)).col('#c58bff', 1).bone('chest').blend(0), k=0, h=.006, tris=300))
-    # pan de tissu devant
-    P.append(Part(box((0, .80, .152), (.058, .2, .008), .006, (-7, 0, 0)).col(lambda p: np.where((np.abs(p[:, 0]) > .043)[:, None] | (p[:, 1] < .66)[:, None], hexc(O), hexc(Vi) * .85)).bone(lambda p: {'tab0': np.clip((p[:, 1] - .62) / .2, 0, 1), 'tab1': 1 - np.clip((p[:, 1] - .62) / .2, 0, 1)}), k=0, h=.0105, tris=420, disp=lambda p: .004 * np.sin(p[:, 0] * 60)))
-    return build('porteur', B, P + epee(c))
+    P.append(Part(box((0, .74, .175), (.062, .25, .008), .006, (-9, 0, 0)).col(lambda p: np.where((np.abs(p[:, 0]) > .046)[:, None] | (p[:, 1] < .53)[:, None], hexc(O), hexc(Vi) * .8)).bone(lambda p: {'tab0': np.clip((p[:, 1] - .55) / .25, 0, 1), 'tab1': 1 - np.clip((p[:, 1] - .55) / .25, 0, 1)}), k=0, h=.0105, tris=420, disp=lambda p: .004 * np.sin(p[:, 0] * 60)))
+    # crâne à la ceinture
+    q = V(-.165, .95, .06); OS = '#e6dcc0'
+    P.append(Part(ell(q, (.046, .05, .052)).col(OS).bone('hips'), box(q + V(0, -.042, .022), (.026, .018, .024), .008).col(OS).bone('hips'), *[ell(q + V(.018 * g, -.002, .046), (.013, .014, .014)).col('#241824').bone('hips').cut().blend(.003) for g in (1, -1)], k=.01, h=.0065, tris=360))
+    P += [Part(ell(q + V(.018 * g, -.002, .038), .008).col('#c08bff', 1).bone('hips'), k=0, h=.005, tris=40) for g in (1, -1)]
+    # faux : hampe sombre, vertèbres, lame d'os et tranchant violet
+    w = c['armeR']; u = V(0, 0, 1); m = w + u * 1.02
+    P += [Part(path([w - u * .74, w - u * .3, w + u * .25 + V(0, .012, 0), w + u * .7 - V(0, .01, 0), m], [.013, .018, .018, .019, .024]).col('#3a2a38').bone('armeR'), *[tor(w + u * z, .021, .010, (90, 0, 0)).col(OS).bone('armeR').blend(.003) for z in (-.5, .42, .56, .70, .84)], k=.004, h=.0095, tris=760),
+          Part(ell(m, (.052, .062, .058)).col(OS).bone('armeR'), box(m + V(0, -.05, .015), (.03, .02, .028), .008).col(OS).bone('armeR'), *[ell(m + V(.042 * g, .006, .018), (.02, .017, .017)).col('#241824').bone('armeR').cut().blend(.003) for g in (1, -1)], *[path([m + V(0, .05, 0), m + V(0, .12, -.03), m + V(0, .17, -.09)], [.022, .014, .002]).col(OS).bone('armeR')], k=.008, h=.0085, tris=520),
+          Part(path([m + V(0, -.03, .0), m + V(0, -.20, .05), m + V(0, -.40, .02), m + V(0, -.58, -.09), m + V(0, -.70, -.25)], [.046, .056, .052, .036, .003]).col(lambda p: np.where((p[:, 2] < m[2] - .0 - (m[1] - p[:, 1]) ** 2 * .62 + .004)[:, None], hexc('#b98cff'), hexc('#cfc6da'))).bone('armeR'), k=0, h=.0115, tris=520, disp=lambda p: .055 * np.clip(np.abs(p[:, 0]) * 12, 0, 1) * 0)]
+    L = P[-1]; L.fs[0].sub = False
+    P += [Part(ell(m + V(.042 * g, .006, .010), .010).col('#c08bff', 1).bone('armeR'), k=0, h=.006, tris=50) for g in (1, -1)]
+    return build('necromancien', B, P)
+
+def epeiste():
+    """Le Porteur d'Écho : manteau bleu, écharpe rouge, bras gauche fendu par la Fracture."""
+    B = squelette(1.0, 1.0); c = Corps(B); N, I, R, Cy = '#2f4f8f', '#efe6d2', '#d8412f', '#6fe0ff'
+    P = jambes(c, '#33384f', '#4a3a3c', revers=I) + torse(c, N, jupe=(.50, .115, lambda p: np.where(((p[:, 1] < .545) | (np.abs(p[:, 0]) < .035) & (p[:, 2] > 0))[:, None], hexc(I), hexc(N)))) + ceinture(c, '#7a4630')
+    A = bras(c, N, '#5a4038', '#4a342f'); C = bras(c, N, '#58c6ea', '#7fdcf8'); P += [A[0], C[1], C[2]] + A[3:]
+    f, h = c['foreL'], c['handL']; d = (h - f) / np.linalg.norm(h - f)
+    P.append(Part(*[path([f + d * (.05 + .045 * i) + V(.035 * np.cos(i * 2.2), 0, .035 * np.sin(i * 2.2)), f + d * (.02 + .04 * i) + V(.085 * np.cos(i * 2.2) + .01, .035, .085 * np.sin(i * 2.2))], [.021, .002]).col(Cy, .8).bone('foreL') for i in range(6)], k=0, h=.0085, tris=420))
+    # plastron clair à revers et rangée de boutons
+    P.append(Part(path([(-.12, 1.45, .075), (-.045, 1.30, .125), (-.03, 1.08, .112)], [.02, .024, .012]).col(I).bone({'chest': .75, 'spine': .25}), path([(.12, 1.45, .075), (.045, 1.30, .125), (.03, 1.08, .112)], [.02, .024, .012]).col(I).bone({'chest': .75, 'spine': .25}), *[ell((0, 1.36 - .075 * i, .122 - .004 * i), (.011, .011, .008)).col('#e8ab42').bone('chest').blend(0) for i in range(4)], k=0, h=.0095, tris=520))
+    P += tete(c, '#d39a74', yeux='#2f8fc8', cheveux='#dfe5ee', sourcil='#8d93a4', coupe='queue', nez=.95, larg=.98, humeur=1)
+    # écharpe et ses deux pans au vent
+    P += cape(c, R, '#f2a24a', '#b02f28', larg=.60, long=.98, ev=.24, dents=.12, nu=17, nv=15, top=.17)
+    P.append(Part(tor((0, 1.49, 0), .088, .044, (10, 0, 4), (1.14, 1.05, 1.04)).col(R).bone('chest'), tor((0, 1.525, .008), .074, .032, (-8, 0, -5), (1.14, 1, 1.05)).col(hexc(R) * .86).bone({'chest': .5, 'neck': .5}), k=.006, h=.0115, tris=620, disp=lambda p: .006 * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 9 + p[:, 1] * 60)))
+    # épaulière d'acier à droite
+    a = c['armR']; P.append(Part(ell(a + V(-.012, .025, 0), (.1, .078, .098)).col('#aab6cc').bone({'armR': .55, 'chest': .45}), ell(a + V(0, -.05, 0), (.12, .08, .12)).col('#444').bone('armR').cut(), tor(a + V(-.012, -.002, 0), .09, .0105).col('#e8ab42').bone({'armR': .55, 'chest': .45}).blend(.004), tor(a + V(-.012, .036, 0), .078, .007).col('#e8ab42').bone({'armR': .55, 'chest': .45}).blend(.004), k=.012, h=.0105, tris=560))
+    return build('epeiste', B, P + epee(c, lame='#e4f0ff', garde='#e0a840', poignee='#7a2f2a', rune=Cy, L=1.04))
+
+def clerc():
+    """Ssareth, gardien des Archives : reptilien en robe d'ivoire, sceptre solaire."""
+    B = squelette(1.03, 1.06); c = Corps(B); E, V2, I, O, T = '#4a9a86', '#d6d8a6', '#f1e7d0', '#e8ae3e', '#2f7f8a'; ek = hexc(E); y = 1.03
+    ec = lambda p: ek * (.84 + .3 * (np.sin(p[:, 0] * 110) * np.sin(p[:, 1] * 95 + p[:, 2] * 60) > .15)[:, None])
+    P = jambes(c, '#6a5a48', '#8a6238', revers=O, tris=1000) + bras(c, I, '#c9953a', E, gros=1.02) + torse(c, I, larg=1.05, y=y, jupe=(.70, .16, lambda p: np.where((p[:, 1] < .42 + .015 * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 12))[:, None], hexc(O), np.where((p[:, 1] < .47)[:, None], hexc(T), hexc(I))))) + ceinture(c, '#8a5a2c', y=y, larg=1.06)
+    H = c['head'] + V(0, .10, .012); pc = lambda p: np.where((p[:, 1] < H[1] - .045)[:, None], hexc(V2), ec(p))
+    P.append(Part(ell(H + V(0, .028, -.02), (.086, .078, .108)).col(ec).bone('head'), path([H + V(0, .012, .04), H + V(0, -.012, .12), H + V(0, -.028, .185)], [.066, .051, .034]).col(ec).bone('head'), path([H + V(0, -.042, .01), H + V(0, -.058, .09), H + V(0, -.058, .165)], [.055, .036, .024]).col(hexc(V2)).bone('head').blend(.012),
+                  *[cap(H + V(.05 * g, .07, .02), H + V(.052 * g, .052, .085), .017, .012).col(ek * .75).bone('head').blend(.012) for g in (1, -1)], *[ell(H + V(.064 * g, .036, .058), (.018, .02, .023)).col(ek * .55).bone('head').cut().blend(.008) for g in (1, -1)], *[ell(H + V(.014 * g, -.004, .216), (.006, .005, .008)).col('#1c2a28').bone('head').cut().blend(.002) for g in (1, -1)],
+                  cap(H + V(0, -.03, -.04), c['neck'] + V(0, -.06, -.01), .068, .085).col(pc).bone({'neck': .8, 'head': .2}), k=.026, h=.0098, tris=1700))
+    for g in (1, -1): P += [Part(ell(H + V(.060 * g, .036, .056), (.016, .017, .020)).col('#ffcf4a', .9).bone('head'), ell(H + V(.0725 * g, .036, .062), (.006, .014, .004)).col('#1a140c').bone('head').blend(0), k=0, h=.0055, tris=180),
+                            Part(path([H + V(.047 * g, -.035, .06), H + V(.044 * g, -.04, .11), H + V(.03 * g, -.044, .185)], .0042).col('#23403a').bone('head'), k=0, h=.0055, tris=90)]
+    # crête et collerette
+    P.append(Part(*[path([H + V(0, .085 - .012 * i, -.0 - .04 * i), H + V(0, .175 - .03 * i, -.06 - .058 * i)], [.026, .003]).col('#e07a3a').bone('head') for i in range(5)], *[path([H + V(.075 * g, .02 - .035 * i, -.04), H + V((.17 - .012 * i) * g, .065 - .055 * i, -.10)], [.02, .003]).col('#e07a3a').bone('head') for g in (1, -1) for i in range(3)], k=.016, h=.0095, tris=720))
+    # auréole solaire portée dans le dos
+    q = V(0, 1.62 * y, -.20); P.append(Part(tor(q, .235, .0125, (90, 0, 0)).col(O).bone('chest'), tor(q, .185, .006, (90, 0, 0)).col('#ffe9a0', .8).bone('chest').blend(0), *[path([q + V(np.sin(t) * .24, np.cos(t) * .24, 0), q + V(np.sin(t) * (.345 if i % 2 else .30), np.cos(t) * (.345 if i % 2 else .30), 0)], [.0145, .003]).col(O).bone('chest').blend(.004) for i, t in enumerate(np.linspace(-2.1, 2.1, 13))], cap(q - V(0, .235, 0), V(0, 1.30 * y, -.12), .011).col(O).bone('chest').blend(.004), k=0, h=.0085, tris=1000))
+    # étole et mantelet turquoise
+    P += [Part(tor((0, 1.475 * y, -.005), .094, .044, (8, 0, 0), (1.18, 1, 1)).col(T).bone('chest'), ell((0, 1.43 * y, .13), (.032, .032, .013)).col(O).bone('chest'), ell((0, 1.43 * y, .143), (.015, .015, .008)).col('#fff2b0', 1).bone('chest').blend(0), k=0, h=.0105, tris=560)]
+    P.append(Part(box((0, .80 * y, .172), (.066, .29, .008), .006, (-8, 0, 0)).col(lambda p: np.where((np.abs(p[:, 0]) > .05)[:, None] | (p[:, 1] < .56)[:, None], hexc(O), np.where((np.hypot(p[:, 0], p[:, 1] - .74) < .034)[:, None], hexc('#ffe39a'), hexc(T)))).bone(lambda p: {'tab0': np.clip((p[:, 1] - .58) / .25, 0, 1), 'tab1': 1 - np.clip((p[:, 1] - .58) / .25, 0, 1)}), k=0, h=.0105, tris=460))
+    P += cape(c, I, O, T, y=y, larg=.92, long=1.02, ev=.31, dents=.012)
+    # queue
+    P.append(Part(path([(0, .97, -.1), (0, .84, -.27), (0, .60, -.42), (0, .36, -.55), (0, .20, -.74), (0, .17, -.98)], [.088, .078, .062, .046, .029, .005]).col(ec).bone(lambda p: {'hips': np.clip(1 - (.97 - p[:, 1]) / .35, 0, 1), 'c11': np.clip((.97 - p[:, 1]) / .35, 0, 1) * .5, 'c12': np.clip((.97 - p[:, 1]) / .35, 0, 1) * .5}), k=.02, h=.0135, tris=560))
+    w = c['armeR']; u = V(0, 0, 1); m = w + u * .80
+    P += [Part(path([w - u * .52, w, w + u * .5, m], [.014, .019, .018, .022]).col('#7a5230').bone('armeR'), tor(m + u * .14, .112, .0165).col(O).bone('armeR') if False else tor(m + u * .14, .112, .0165, (0, 0, 90)).col(O).bone('armeR'), *[path([m + u * .14 + V(0, np.sin(t) * .115, np.cos(t) * .115), m + u * .14 + V(0, np.sin(t) * .19, np.cos(t) * .19)], [.0165, .003]).col(O).bone('armeR').blend(.004) for t in np.linspace(-2.2, 2.2, 9)], tor(w + u * .42, .021, .012, (90, 0, 0)).col(O).bone('armeR').blend(.003), k=.006, h=.0092, tris=1200), Part(ell(m + u * .14, (.05, .068, .068)).col('#fff0a8', 1).bone('armeR'), k=0, h=.0095, tris=220)]
+    return build('clerc', B, P)
+
+def hache_(os, w, col='#c8cedb', s=1.0):
+    u = V(0, 0, 1); m = w + u * .56 * s
+    return [Part(cap(w - u * .2 * s, w + u * .66 * s, .0185).col('#5a3a26').bone(os), *[tor(w + u * z, .021, .008, (90, 0, 0)).col('#c23a2c').bone(os).blend(.002) for z in (-.06, .0, .06, .40)], k=.002, h=.0105, tris=300),
+            Part(ell(m + V(0, .125 * s, 0), (.021, .15 * s, .155 * s)).col(lambda p: np.where((p[:, 1] - m[1] > .205 * s)[:, None], hexc('#f4f7ff'), hexc(col) * .72)).bone(os), ell(m + V(0, .05 * s, .19 * s), (.05, .10 * s, .085 * s)).col('#888').bone(os).cut(), ell(m + V(0, .05 * s, -.19 * s), (.05, .10 * s, .085 * s)).col('#888').bone(os).cut(), box(m, (.031, .05, .05), .01).col('#5b5f6c').bone(os), path([m - V(0, .04, 0), m - V(0, .16 * s, .02)], [.026, .003]).col(col).bone(os), k=.006, h=.0095, tris=620),
+            Part(path([m + V(.021, .06, -.03), m + V(.021, .10, .02), m + V(.021, .15, -.02)], .0075).col('#ff5a3a', 1).bone(os), path([m + V(-.021, .06, -.03), m + V(-.021, .10, .02), m + V(-.021, .15, -.02)], .0075).col('#ff5a3a', 1).bone(os), k=0, h=.006, tris=140)]
+
+def berserker():
+    """Krag : orc du clan, fourrure de loup, peintures rouges, deux haches."""
+    B = squelette(1.02, 1.24); c = Corps(B); pk = hexc('#86ad58'); cu, R, y = '#6e4630', '#c8352a', 1.02
+    peau = lambda p: np.where(((np.abs(np.sin(p[:, 1] * 38 + np.abs(p[:, 0]) * 22)) > .93) & (p[:, 2] > .05) & (p[:, 1] > 1.18))[:, None], hexc(R), pk)
+    P = jambes(c, '#5a3f34', '#4b362c', gros=1.2, revers='#b7a184', tris=1300) + bras(c, pk, cu, pk * .95, gros=1.26) + torse(c, peau, larg=1.24, y=y, prof=1.26, jupe=(.32, .07, lambda p: np.where((np.sin(np.arctan2(p[:, 0], p[:, 2]) * 7) > .1)[:, None], hexc('#7a3226'), hexc('#8a6442')))) + ceinture(c, cu, boucle='#d8c08a', y=y, larg=1.26, prof=1.22, sac=False)
+    H = c['head'] + V(0, .10, .015)
+    P.append(Part(ell(H + V(0, .018, -.01), (.104, .112, .11)).col(pk).bone('head'), ell(H + V(0, -.066, .036), (.095, .062, .085)).col(pk * .96).bone('head'), cap(H + V(-.058, .036, .09), H + V(.058, .036, .09), .024).col(pk * .84).bone('head').blend(.02), ell(H + V(0, -.012, .112), (.03, .024, .02)).col(pk * .9).bone('head').blend(.012), cap(H + V(0, -.03, -.02), c['neck'] + V(0, -.05, 0), .08, .11).col(pk).bone({'neck': .8, 'head': .2}),
+                  *[path([H + V(.1 * g, .01, -.01), H + V(.165 * g, .04, -.035), H + V(.205 * g, .05, -.05)], [.03, .021, .004]).col(pk * .92).bone('head').blend(.01) for g in (1, -1)], k=.025, h=.0100, tris=1500))
+    for g in (1, -1): P += [Part(ell(H + V(.044 * g, .008, .1), (.0175, .0125, .0125)).col('#ffd04a', .9).bone('head'), ell(H + V(.043 * g, .008, .1115), (.006, .008, .004)).col('#2a1008').bone('head').blend(0), k=0, h=.0052, tris=150), Part(path([H + V(.05 * g, -.078, .108), H + V(.06 * g, -.03, .132), H + V(.064 * g, .018, .128)], [.016, .0135, .002]).col('#fff2d6').bone('head'), k=0, h=.0078, tris=120),
+                            Part(path([H + V(.072 * g, .05, .078), H + V(.078 * g, -.01, .08), H + V(.07 * g, -.06, .092)], [.004, .011, .003]).col(R).bone('head'), k=0, h=.007, tris=90)]
+    P.append(Part(path([H + V(-.045, -.07, .117), H + V(.045, -.07, .117)], .0055).col('#2a1a18').bone('head'), k=0, h=.006, tris=70))
+    # crête noire nouée
+    P.append(Part(*[path([H + V(0, .10 - .012 * i, .055 - i * .04), H + V(0, .185 - .012 * i, .03 - i * .055)], [.032, .007]).col('#1f1a22').bone('head') for i in range(4)], path([H + V(0, .10, -.10), H + V(0, .14, -.17), H + V(0, .02, -.24), H + V(.01, -.14, -.22)], [.03, .038, .034, .006]).col('#1f1a22').bone('head'), tor(H + V(0, .125, -.135), .036, .012, (55, 0, 0)).col(R).bone('head').blend(.003), k=.016, h=.0105, tris=620))
+    # fourrure de loup et crocs
+    P.append(Part(tor((0, 1.475 * y, -.02), .165, .066, (10, 0, 0), (1.28, 1, 1)).col(lambda p: hexc('#8d8490') * (.75 + .5 * (noise(p * 55) > .0)[:, None])).bone(lambda p: {'chest': 1 - .45 * np.clip((np.abs(p[:, 0]) - .15) / .1, 0, 1), 'armL': .45 * np.clip((p[:, 0] - .15) / .1, 0, 1), 'armR': .45 * np.clip((-p[:, 0] - .15) / .1, 0, 1)}), k=0, h=.0135, tris=1100, disp=lambda p: .024 * noise(p * 32) + .014 * noise(p * 75)))
+    P.append(Part(*[path([V(x, 1.40 * y - .02 * np.cos(x * 12), .165 + .02 * np.cos(x * 12)), V(x * 1.05, 1.335 * y - .03 * np.cos(x * 12), .185)], [.013, .002]).col('#fff2d6').bone('chest') for x in (-.09, -.045, 0, .045, .09)], k=0, h=.0075, tris=260))
+    P.append(Part(path([(-.2, 1.40, .1), (-.02, 1.24, .19), (.16, 1.06, .15)], .026).col(cu).bone({'chest': .7, 'spine': .3}), *[ell((-.13 + .09 * i, 1.345 - .085 * i, .16 + .012 * (i == 1)), .015).col('#d8c08a').bone('chest').blend(.002) for i in range(3)], k=0, h=.0115, tris=300))
+    P += cape(c, '#5f5660', '#b9aebb', '#4a3f4a', y=y, larg=1.18, long=.72, ev=.27, dents=.10, z0=.05, top=.17)
+    return build('berserker', B, P + hache_('armeR', c['armeR'], s=1.12) + hache_('armeL', c['armeL'], s=1.12))
 
 def sylwen():
     B = squelette(.97, .93); c = Corps(B); G, G2, Cu = '#b3512f', '#31564a', '#5d3a2a'
@@ -177,7 +256,7 @@ def sylwen():
     w = c['armeL']; pts = [w + V(0, .68, -.17), w + V(0, .6, -.2), w + V(0, .42, -.045), w + V(0, .2, .045), w + V(0, 0, .02), w + V(0, -.2, .045), w + V(0, -.42, -.045), w + V(0, -.6, -.2), w + V(0, -.68, -.17)]
     P += [Part(path(pts, [.007, .013, .018, .021, .018, .021, .018, .013, .007]).col(lambda p: np.where((np.abs(p[:, 1] - w[1]) < .09)[:, None], hexc('#4a2f20'), hexc('#c98a45'))).bone('armeL'), ell(w + V(0, .2, .05), (.02, .05, .02)).col('#7dffb0', 1).bone('armeL').blend(.0), ell(w + V(0, -.2, .05), (.02, .05, .02)).col('#7dffb0', 1).bone('armeL').blend(.0), k=.004, h=.009, tris=900),
           Part(cap(w + V(0, .62, -.195), w + V(0, -.62, -.195), .004).col('#f0ffe8', .6).bone('armeL'), k=0, h=.006, tris=120)]
-    return build('sylwen', B, P)
+    return build('archer', B, P)
 
 def brann():
     B = squelette(.80, 1.28); c = Corps(B); R, A, O = '#c4452f', '#9aa6bd', '#e8b04a'; y = .8
@@ -196,7 +275,7 @@ def brann():
     # bouclier au bras gauche
     f = c['foreL'] * .35 + c['handL'] * .65 + V(.075, 0, .02)
     P.append(Part(ell(f, (.035, .25, .22)).col(lambda p: np.where((np.hypot((p[:, 1] - f[1]) / .25, (p[:, 2] - f[2]) / .22) > .78)[:, None], hexc(A), np.where((np.sin(np.arctan2(p[:, 1] - f[1], p[:, 2] - f[2]) * 4) > 0)[:, None], hexc(R), hexc('#e6c26a')))).bone('foreL'), ell(f - V(.03, 0, 0), (.035, .23, .2)).col('#5a4030').bone('foreL').cut().blend(.004), ell(f + V(.034, 0, 0), (.028, .055, .055)).col(O).bone('foreL').blend(.006), k=.004, h=.0125, tris=900))
-    return build('brann', B, P)
+    return build('chevalier', B, P)
 
 def ignara():
     B = squelette(.99, .96); c = Corps(B); R, N, O = '#a8332c', '#3a2230', '#f0a63c'; pk = '#c96f55'
@@ -211,7 +290,7 @@ def ignara():
     # bâton tenu droit : la poignée suit l'axe avant de la main
     u = V(0, 0, 1); m = w + u * .92; pts = [w - u * .72, w - u * .2, w + u * .3, w + u * .62, m]
     P += [Part(path(pts, [.013, .019, .018, .021, .026]).col('#4a2b26').bone('armeR'), *[path([m, m + V(np.cos(a) * .1, np.sin(a) * .1, .06), m + V(np.cos(a) * .085, np.sin(a) * .085, .18), m + V(np.cos(a) * .02, np.sin(a) * .02, .25)], [.022, .019, .014, .004]).col('#5a3028').bone('armeR').blend(.01) for a in (0, 2.09, 4.19)], tor(w + u * .5, .02, .012, (90, 0, 0)).col(O).bone('armeR').blend(.003), k=.006, h=.0095, tris=1000), Part(ell(m + u * .11, (.052, .052, .062)).col('#ffb13a', 1).bone('armeR'), k=0, h=.0095, tris=260)]
-    return build('ignara', B, P)
+    return build('mage', B, P)
 
 def habitant(nom, haut, bas, peau, chev, coupe, s=.95, larg=.95, tablier=None, chapeau=None, barbe=None, jupe=None, sour='#4a3222', yeux='#5a4030', capec=None, ventre=1.0):
     B = squelette(s, larg); c = Corps(B)
@@ -223,6 +302,7 @@ def habitant(nom, haut, bas, peau, chev, coupe, s=.95, larg=.95, tablier=None, c
     if capec: P += cape(c, capec, '#e8c060', hexc(capec) * 1.3, y=s, larg=.9, long=.95, ev=.27, dents=.02, nu=15, nv=9)
     return build(nom, B, P)
 
+TOUS = dict(necromancien=necromancien, epeiste=epeiste, clerc=clerc, berserker=berserker, archer=sylwen, chevalier=brann, mage=ignara)
 def habitants():
     return [habitant('tobin', '#7a86a8', '#4a4450', '#e6b896', '#e8e4dc', 'long', s=.93, barbe='#eee9e0', jupe=(.6, .1, '#6a7698'), sour='#d8d2c8', capec='#5a5078'),
             habitant('durgan', '#8a5a3a', '#4a3a34', '#d89a74', '#3a2a26', 'chauve', s=.78, larg=1.25, barbe='#4a3028', tablier='#5b3a2a', ventre=1.35),
@@ -232,4 +312,4 @@ def habitants():
 
 if __name__ == '__main__':
     import sys
-    M = [porteur(), sylwen(), brann(), ignara()] if len(sys.argv) < 3 or sys.argv[2] == 'heros' else habitants(); preview(M, sys.argv[1])
+    M = habitants() if len(sys.argv) > 2 and sys.argv[2] == 'habitants' else [globals()[k]() for k in (sys.argv[2:] or ['epeiste', 'necromancien', 'clerc', 'berserker'])]; preview(M, sys.argv[1])

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Arcane World</title>
-<meta name="description" content="Jeu d’action en monde ouvert dans Valdrune. Quatre héros, cinq régions, cinq gardiens. Gratuit, dans le navigateur.">
+<meta name="description" content="Jeu d’action en monde ouvert dans Valdrune. Sept classes, 84 pouvoirs, cinq régions, cinq gardiens. Gratuit, dans le navigateur.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#1b1430">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,13 +25,15 @@
 <div id="joy"><i id="pom"></i></div>
 <div id="monde3d"></div>
 <div id="hud" hidden>
-  <div id="vie"><b id="niv">1</b><div class="barres"><div class="pv"><i class="retard"></i><i class="plein"></i><span></span></div><div class="xp"><i></i></div><div class="sous"><span id="esq"></span><span id="bourse"></span></div></div></div>
+  <div id="vie"><b id="niv">1</b><div class="barres"><div class="pv"><i class="retard"></i><i class="plein"></i><i class="boucl"></i><span></span></div><div class="xp"><i></i></div><div class="sous"><span id="esq"></span><span id="bourse"></span></div><div id="auras"></div></div></div>
   <canvas id="boussole" width="720" height="132"></canvas>
   <div id="but"><b></b><span></span><div class="jauge"><i></i></div></div>
-  <div id="haut"><button data-cmd="carte" aria-label="Carte"></button><button data-cmd="echos" aria-label="Échos"></button><button data-cmd="pause" aria-label="Pause"></button></div>
+  <div id="haut"><button data-cmd="carte" aria-label="Carte"></button><button data-cmd="grimoire" aria-label="Grimoire"></button><button data-cmd="echos" aria-label="Échos"></button><button data-cmd="pause" aria-label="Pause"></button></div>
   <div id="boss" hidden><b></b><div class="pv"><i class="retard"></i><i class="plein"></i><i class="cran" style="left:33%"></i><i class="cran" style="left:66%"></i></div><div class="post"><i></i></div></div>
   <div id="serie"><b></b><span></span><em></em></div>
   <div id="cmds"><button data-cmd="fiole"></button><button data-cmd="sort1"></button><button data-cmd="sort2"></button><button data-cmd="ultime"></button><button data-cmd="esquive"></button><button data-cmd="saut"></button><button data-cmd="att"></button></div>
+  <div id="roue"><div class="d"></div><div class="t"></div></div>
+  <div id="conseil" aria-live="polite"></div>
   <button id="agir" data-cmd="agir" hidden></button>
 </div>
 <div id="titreLieu" aria-live="polite"></div>

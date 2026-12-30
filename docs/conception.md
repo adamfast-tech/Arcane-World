@@ -43,6 +43,6 @@ Un jeu d'action en monde ouvert, court à apprendre : courir, frapper, esquiver,
 
 ## Essais
 
-- `node tools/essais/robot.mjs porteur 5 bois` : un robot joue la région et note durée, vie mini et morts.
+- `node tools/essais/robot.mjs epeiste 5 bois` : un robot joue la région et note durée, vie mini et morts.
 - `node tools/essais/reel.mjs <dossier> 1` : vraie partie au doigt, sauvegarde, reprise, mort.
 - `?essai` dans l'adresse coupe la boucle et la sauvegarde, pour les captures.

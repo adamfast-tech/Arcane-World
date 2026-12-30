@@ -1,6 +1,6 @@
 // Les Échos : cartes d'amélioration, et calcul des caractéristiques du héros.
 import { J, S } from './etat.js';
-import { choix } from './socle.js';
+import { HEROS } from './classes.js';
 const p = (a, n) => a[Math.min(n, 3) - 1], vg = v => String(v).replace('.', ','), pc = v => Math.round(v * 100) + ' %';
 /** r : rareté 0 commun, 1 rare, 2 légendaire. t(n) : texte au niveau n. */
 export const ECHOS = {
@@ -24,10 +24,10 @@ export const ECHOS = {
   soif:     { n: 'Soif', e: 'ombre', r: 1, i: 'goutte', v: [.02, .035, .05], t: n => `Tu voles ${(p([.02, .035, .05], n) * 100).toFixed(1).replace('.', ',')} % des dégâts en vie.` },
   sentence: { n: 'Sentence', e: 'ombre', r: 0, i: 'faux', v: [.5, .8, 1.2], t: n => `+${pc(p([.5, .8, 1.2], n))} de dégâts sous 30 % de vie ennemie.` },
   voile:    { n: 'Voile d’ombre', e: 'ombre', r: 0, i: 'cape', v: [1, 2, 3], t: n => `+${p([1, 2, 3], n)} esquive${n > 1 ? 's' : ''} en réserve.` },
-  concent:  { n: 'Concentration', e: 'arcane', r: 0, i: 'sablier', v: [.15, .26, .38], t: n => `Tes sorts reviennent ${pc(p([.15, .26, .38], n))} plus vite.` },
-  surcharge:{ n: 'Surcharge', e: 'arcane', r: 0, i: 'rune', v: [.25, .45, .7], t: n => `+${pc(p([.25, .45, .7], n))} de dégâts des sorts.` },
-  resonance:{ n: 'Résonance', e: 'arcane', r: 2, i: 'echo', v: [.25, .4, .6], t: n => `${pc(p([.25, .4, .6], n))} de chances qu’un sort ne coûte rien.` },
-  marque:   { n: 'Marque du Surge', e: 'arcane', r: 1, i: 'oeil', v: [.15, .25, .4], t: n => `Tes sorts marquent : la cible subit +${pc(p([.15, .25, .4], n))} de dégâts.` },
+  concent:  { n: 'Concentration', e: 'arcane', r: 0, i: 'sablier', v: [.15, .26, .38], t: n => `Tes pouvoirs reviennent ${pc(p([.15, .26, .38], n))} plus vite.` },
+  surcharge:{ n: 'Surcharge', e: 'arcane', r: 0, i: 'rune', v: [.25, .45, .7], t: n => `+${pc(p([.25, .45, .7], n))} de dégâts des pouvoirs.` },
+  resonance:{ n: 'Résonance', e: 'arcane', r: 2, i: 'echo', v: [.25, .4, .6], t: n => `${pc(p([.25, .4, .6], n))} de chances qu’un pouvoir revienne aussitôt.` },
+  marque:   { n: 'Marque du Surge', e: 'arcane', r: 1, i: 'oeil', v: [.15, .25, .4], t: n => `Tes pouvoirs marquent : la cible subit +${pc(p([.15, .25, .4], n))} de dégâts.` },
   aube:     { n: 'Grâce de l’aube', e: 'lumiere', r: 0, i: 'aube', v: [.15, .28, .45], t: n => `+${pc(p([.15, .28, .45], n))} de vie maximale.` },
   egide:    { n: 'Égide', e: 'lumiere', r: 0, i: 'ecu', v: [.10, .18, .28], t: n => `−${pc(p([.10, .18, .28], n))} de dégâts reçus.` },
   jugement: { n: 'Jugement', e: 'lumiere', r: 1, i: 'colonne', v: [2, 3.2, 5], t: n => `Tous les 12 coups, un pilier de lumière tombe (${pc(p([2, 3.2, 5], n))}).` },
@@ -39,6 +39,5 @@ export const val = id => { const n = S.echos[id]; return n ? ECHOS[id].v[Math.mi
 export function tire(n = 3) { const o = []; const dispo = Object.keys(ECHOS).filter(k => niv(k) < 3); const poids = k => { const E = ECHOS[k], memes = Object.keys(S.echos).filter(q => S.echos[q] && ECHOS[q].e === E.e).length; return ([1, .55, .18 + Math.min(.2, S.niv * .012)][E.r]) * (1 + memes * .16) * (niv(k) ? 1.35 : 1); }; while (o.length < n && dispo.length) { let s = 0; dispo.forEach(k => s += poids(k)); let r = Math.random() * s, i = 0; while (i < dispo.length - 1 && (r -= poids(dispo[i])) > 0) i++; o.push(dispo.splice(i, 1)[0]); } return o; }
 export function prend(id) { S.echos[id] = Math.min(3, niv(id) + 1); calcule(); }
 export function perdMoitie() { const k = []; for (const i in S.echos) for (let n = 0; n < S.echos[i]; n++) k.push(i); const perdre = Math.floor(k.length / 2), partis = []; for (let i = 0; i < perdre; i++) { const j = Math.random() * k.length | 0, id = k.splice(j, 1)[0]; partis.push(id); if (--S.echos[id] <= 0) delete S.echos[id]; } calcule(); return partis; }
-export const BASES = { porteur: { pv: 130, deg: 13 }, sylwen: { pv: 105, deg: 12 }, brann: { pv: 175, deg: 15 }, ignara: { pv: 100, deg: 13 } };
-export function calcule() { const b = BASES[S.heros], s = J.stats, f = S.forge, n = S.niv - 1; const av = s.pvM; s.pvM = Math.round(b.pv * (1 + .075 * n) * (1 + .10 * f.armure) * (1 + val('aube'))); s.deg = b.deg * (1 + .075 * n) * (1 + .10 * f.lame); s.crit = .08 + (S.heros === 'sylwen' ? .07 : 0); s.vitAtt = 1 + val('vif'); s.recharge = 1 - val('concent'); s.sort = 1 + val('surcharge'); s.arm = (1 - val('egide')) * (S.heros === 'brann' ? .82 : 1); s.esquives = 2 + val('voile'); s.fioles = 3 + f.fiole; if (J.h && av && s.pvM > av) J.h.pv += s.pvM - av; if (J.h) J.h.pv = Math.min(J.h.pv, s.pvM); }
+export function calcule() { const b = HEROS[S.heros] || HEROS.epeiste, s = J.stats, f = S.forge, n = S.niv - 1; const av = s.pvM; s.pvM = Math.round(b.pv * (1 + .075 * n) * (1 + .10 * f.armure) * (1 + val('aube'))); s.deg = b.deg * (1 + .075 * n) * (1 + .10 * f.lame); s.crit = .08 + (S.heros === 'archer' ? .07 : 0); s.vitAtt = 1 + val('vif'); s.recharge = 1 - val('concent'); s.sort = 1 + val('surcharge'); s.arm = (1 - val('egide')) * (S.heros === 'chevalier' ? .82 : 1); s.esquives = 2 + val('voile'); s.fioles = 3 + f.fiole; if (J.h && av && s.pvM > av) J.h.pv += s.pvM - av; if (J.h) J.h.pv = Math.min(J.h.pv, s.pvM); }
 export const xpPour = n => Math.round(46 * Math.pow(n, 1.42));

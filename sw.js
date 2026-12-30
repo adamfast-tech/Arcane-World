@@ -1,6 +1,6 @@
 // Hors ligne : les fichiers du jeu passent d'abord par le réseau, les gros fichiers (assets) d'abord par la réserve.
 // Changer VERSION quand un fichier de assets/ change.
-const VERSION = 'arcane-world-1';
+const VERSION = 'arcane-world-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('arcane-world-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

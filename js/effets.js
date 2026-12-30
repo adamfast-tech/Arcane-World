@@ -45,7 +45,7 @@ export const barresVie = []; // rempli à chaque image : {x,y,z,l,v,v2,a,elite}
 function majBarres() { const P = barres.p.array, Q = barres.q.array; let k = 0; for (const b of barresVie) { if (k >= 60) break; P[k * 4] = b.x; P[k * 4 + 1] = b.y; P[k * 4 + 2] = b.z; P[k * 4 + 3] = b.l; Q[k * 4] = b.v; Q[k * 4 + 1] = b.v2; Q[k * 4 + 2] = b.elite ? 1 : 0; Q[k * 4 + 3] = b.a; k++; } barres.g.instanceCount = k; barres.m.visible = k > 0; barres.p.needsUpdate = barres.q.needsUpdate = true; barresVie.length = 0; }
 
 // ---------- ressenti ----------
-export const sens = { secousse: 0, arret: 0, ralenti: 1, ralT: 0, zoom: 0, voile: [0, 0, 0, 0], gris: 0, force: 1 };
+export const sens = { secousse: 0, arret: 0, ralenti: 1, ralT: 0, zoom: 0, voile: [0, 0, 0, 0], gris: 0, force: 1, roue: 1 };
 export const secoue = k => { sens.secousse = Math.min(1.4, Math.max(sens.secousse, k)); };
 export const arret = t => { sens.arret = Math.max(sens.arret, t); };
 export const ralenti = (k, t) => { sens.ralenti = k; sens.ralT = t; };

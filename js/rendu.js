@@ -15,7 +15,7 @@ const ENT = `#define NLUM ${NLUM}\n` + G.COMMUN;
 export function materiau(vs, fs, extra = {}, opt = {}) {
   const def = {}; for (const d of opt.def || []) def[d] = 1;
   const m = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, ...extra }, defines: def, vertexShader: ENT + vs, fragmentShader: ENT + fs, side: opt.side ?? T.FrontSide, depthWrite: opt.ecrit !== false, depthTest: opt.test !== false, transparent: !!opt.mode, depthFunc: T.LessEqualDepth });
-  if (opt.mode) { m.blending = T.CustomBlending; m.premultipliedAlpha = true; m.blendEquation = T.AddEquation; m.blendSrc = T.OneFactor; m.depthWrite = false; if (opt.mode === 'add') { m.blendDst = T.OneFactor; m.blendSrcAlpha = T.OneFactor; m.blendDstAlpha = T.OneFactor; } else { m.blendDst = T.OneMinusSrcAlphaFactor; m.blendSrcAlpha = T.ZeroFactor; m.blendDstAlpha = T.OneMinusSrcAlphaFactor; } }
+  if (opt.mode) { m.blending = T.CustomBlending; m.premultipliedAlpha = true; m.blendEquation = T.AddEquation; m.blendSrc = T.OneFactor; m.depthWrite = false; if (opt.mode === 'add') { m.blendDst = T.OneMinusSrcAlphaFactor; m.blendSrcAlpha = T.OneFactor; m.blendDstAlpha = T.OneFactor; } else { m.blendDst = T.OneMinusSrcAlphaFactor; m.blendSrcAlpha = T.ConstantAlphaFactor; m.blendAlpha = .32; m.blendDstAlpha = T.OneMinusSrcAlphaFactor; } }
   return m;
 }
 /** Version « ombre » d'un matériau : même sommets, aucune couleur. */
