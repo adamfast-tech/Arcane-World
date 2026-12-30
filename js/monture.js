@@ -6,7 +6,7 @@ import * as A from './acteurs.js';
 import * as F from './effets.js';
 import { frappe } from './combat.js';
 import { son } from './son.js';
-const ECH = 1.12, TEINTE = [4.0, 5.2, 6.4, 1], partis = [];
+const ECH = 1.12, TEINTE = [2.9, 3.75, 4.6, 1], partis = [];
 export const peutMonter = () => { const h = J.h; return J.mode === 'jeu' && h && !h.monte && h.pv > 0 && h.sol && J.combat <= 0 && !J.boss && !J.evt && !J.cine && !h.act && !h.force && hauteur(h.x, h.z) > -.55; };
 function eclat(x, y, z, n) { F.magie(x, y + 1, z, 'lumiere', n, 1.3); F.gerbe(x, y + .3, z, 9, { v: 3.4, haut: .8, r: .5, r1: 1.2, vie: .7, cel: F.F.bouffee, c: [.92, .95, 1], a: .6 }); }
 export function monte() {
